@@ -8,6 +8,23 @@ game.width = 800
 game.height = 800
 const ctx = game.getContext("2d")
 
+const VIEWPORT = { width: 800, height: 800 }
+
+var STRIDE_DX = 0
+
+let isWidescreen = false
+toggle_is_widescreen.addEventListener('click', function() {
+	isWidescreen = !isWidescreen
+	toggle_is_widescreen.innerHTML = 'Toggle widescreen: ' + isWidescreen
+    if (isWidescreen) {
+        game.width = 1882
+    } else {
+        game.width = 800
+    }
+    STRIDE_DX = -(VIEWPORT.width - game.width) / 2
+    game.parentElement.classList.toggle('fullscreen')
+})
+
 function clear() {
     ctx.fillStyle = BACKGROUND
     ctx.fillRect(0, 0, game.width, game.height)
@@ -27,11 +44,11 @@ export function line(ctx, p1, p2) {
     ctx.stroke();
 }
 
-export function screen(p, canvas) {
+export function screen(p, w_h) {
     // -1..1 => 0..2 => 0..1 => 0..w
     return {
-        x: (p.x + 1) / 2 * canvas.width,
-        y: (1 - (p.y + 1) / 2) * canvas.height,
+        x: (p.x + 1) / 2 * w_h.width,
+        y: (1 - (p.y + 1) / 2) * w_h.height,
     }
 }
 
@@ -52,6 +69,10 @@ const FPS = 60;
 
 function translate_z({ x, y, z }, dz) {
     return { x, y, z: z + dz };
+}
+
+function stride_x(p, dx) {
+    return { x: p.x + dx, y: p.y };
 }
 
 function rotate_xz({ x, y, z }, angle) {
@@ -75,8 +96,18 @@ function frame() {
         for (let i = 0; i < f.length; ++i) {
             const a = vs[f[i]];
             const b = vs[f[(i + 1) % f.length]];
-            line(ctx, screen(project(translate_z(rotate_xz(a, Math.PI * 1), 1.5), eye), game),
-                 screen(project(translate_z(rotate_xz(b, Math.PI * 1), 1.5), eye), game))
+            line(ctx,
+                stride_x(
+                    screen(project(
+                        translate_z(rotate_xz(a, Math.PI * 1), 1.5), eye), VIEWPORT),
+                    STRIDE_DX
+                ),
+                stride_x(
+                    screen(project(
+                        translate_z(rotate_xz(b, Math.PI * 1), 1.5), eye), VIEWPORT),
+                    STRIDE_DX
+                ),
+            );
         }
     }
     setTimeout(frame, 1000 / FPS);

@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8">
   <style>
+    body {
+      background-color: #444;
+    }
     .hidden {
       visibility: hidden;
       width: 0;
@@ -19,6 +22,13 @@
       width: 100px;
       height: 5px;
       background: gray;
+      /*margin-top: 7vh;*/
+    }
+    .fullscreen {
+      justify-content: center;
+    }
+    .fullscreen #cam_canvas {
+      display: none;
     }
   </style>
   </head>
@@ -27,6 +37,7 @@
     <button id="start_camera_btn">Start Camera</button>
     <button id="toggle_show_points_btn">Show Points: all</button>
     <button id="toggle_is_draw_cam">Draw cam: true</button>
+    <button id="toggle_is_widescreen">Toggle widescreen: false</button>
     <button id="toggle_is_send_point">Toggle send: false</button>
     <div id="coords_el">-</div>
     <div class="box100"></div>
